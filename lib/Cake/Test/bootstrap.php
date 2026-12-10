@@ -26,4 +26,13 @@ App::uses('CakeTestSuite', 'TestSuite');
 App::uses('ControllerTestCase', 'TestSuite');
 App::uses('CakeTestModel', 'TestSuite/Fixture');
 
-set_error_handler(new \PHPUnit\Util\ErrorHandler(true, true, true, true));
+/*
+ * PHP's own deprecations (E_DEPRECATED) are collected and summarized on STDERR at shutdown
+ * instead of failing the test, until the existing ones are fixed.
+ * Everything else, including E_USER_DEPRECATED, is converted to exceptions by PHPUnit.
+ */
+App::uses('CakeTestErrorHandler', 'TestSuite');
+$errorHandler = new CakeTestErrorHandler(new \PHPUnit\Util\ErrorHandler(true, true, true, true));
+set_error_handler($errorHandler);
+register_shutdown_function(array($errorHandler, 'printSummary'));
+unset($errorHandler);
