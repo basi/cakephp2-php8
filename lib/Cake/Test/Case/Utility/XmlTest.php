@@ -202,6 +202,22 @@ class XmlTest extends CakeTestCase {
 	}
 
 /**
+ * @runInSeparateProcess
+ * @preserveGlobalState disabled
+ */
+	public function testBuildFromHttpsWhenDisabled() {
+		$socket = new class {
+			public function get($uri) {
+				throw new LogicException('Unexpected HTTP request');
+			}
+		};
+		class_alias(get_class($socket), 'HttpSocket');
+
+		$this->expectException(XmlException::class);
+		Xml::build('https://example.invalid/sample.xml', array('readFile' => false));
+	}
+
+/**
  * data provider function for testBuildInvalidData
  *
  * @return array
